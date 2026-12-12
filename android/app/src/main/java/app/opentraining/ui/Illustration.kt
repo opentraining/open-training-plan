@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -74,10 +75,14 @@ fun ExerciseIllustration(exerciseId: String?, name: String, modifier: Modifier =
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
         val width = constraints.maxWidth
-        val bmp by produceState(Illustrations.cached(path, width), path, width) {
-            if (value == null) value = Illustrations.render(ctx, path, width)
+        // key(): produceState's value survives key changes, so without it a reused slot (another day,
+        // the next exercise) kept showing the previous exercise's drawing.
+        key(path, width) {
+            val bmp by produceState(Illustrations.cached(path, width), path, width) {
+                if (value == null) value = Illustrations.render(ctx, path, width)
+            }
+            bmp?.let { Image(it, "How to do $name", Modifier.fillMaxSize()) }
         }
-        bmp?.let { Image(it, "How to do $name", Modifier.fillMaxSize()) }
     }
 }
 
